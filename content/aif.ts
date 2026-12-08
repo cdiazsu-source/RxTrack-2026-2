@@ -1,6 +1,11 @@
 import type { SubjectContent } from "./_schema";
 import { aifLabModuloII, aifLabPracticesModuloII } from "./aif-modulo2";
 import { aifLabModuloIII, aifLabPracticesModuloIII } from "./aif-modulo3";
+import { aifLabPracticesModuloIIIGC } from "./aif-modulo3-gc";
+import { aifLabPracticesModuloIIIHPLC } from "./aif-modulo3-hplc";
+import { aifLabPracticesModuloIIIMS } from "./aif-modulo3-ms";
+import { aifM3ChapterMs, aifM3ExMs, aifM3FormulasMs, aifM3GlossaryMs } from "./aif-modulo3-ms-clase";
+import { aifM3ChapterFund, aifM3ChapterHplcGc, aifM3ExFund, aifM3ExHplcGc, aifM3Formulas, aifM3Glossary } from "./aif-modulo3-talleres";
 
 /**
  * Análisis Instrumental Farmacéutico (UNAL) — programa oficial DEFINITIVO
@@ -721,6 +726,8 @@ export const aif: SubjectContent = {
       title: "Módulo III — Introducción a la cromatografía",
       description:
         "**Módulo III (semanas 11–12).** Introducción a la cromatografía: **historia y clasificación** de los métodos cromatográficos. **Fundamentación de la separación**: cromatograma, mecanismos de separación, retención (**k**), selectividad (**α**), eficiencia (**N**, HETP, **van Deemter**) y **resolución**. Partes principales de un sistema cromatográfico. **Idoneidad del sistema** (system suitability).",
+      chapter: aifM3ChapterFund,
+      exercises: aifM3ExFund,
       hasLab: true,
       labProtocol:
         "Práctica 1 (Quiz 1): reconocimiento de un sistema de cromatografía líquida y uno de gases; verificación de calibración de micropipetas; partes principales (suministro de fases móviles, inyección, bombas, hornos, columnas, sistemas de detección) y mecanismos de separación. Seminario: Instrumentación HPLC y GC.",
@@ -730,6 +737,8 @@ export const aif: SubjectContent = {
       title: "Módulo III — Cromatografía líquida (HPLC) y de gases (GC)",
       description:
         "**Módulo III (semana 13).** Sistemas de **identificación y cuantificación**: **estándar externo**, **estándar interno** y **adición de estándar**. Fases móviles y estacionarias, inyección, bombas, hornos, columnas y sistemas de detección en HPLC y GC. Aplicación a la valoración de fármacos en un medicamento.",
+      chapter: aifM3ChapterHplcGc,
+      exercises: aifM3ExHplcGc,
       hasLab: true,
       labProtocol:
         "Práctica 2: índices de retención de Kováts. Práctica 3: evaluación del cambio de distintos parámetros cromatográficos en la identificación y cuantificación de dos fármacos en un medicamento. Práctica 4: análisis de identificación y cuantificación de dos fármacos en un medicamento.",
@@ -739,6 +748,8 @@ export const aif: SubjectContent = {
       title: "Módulo III — Técnicas acopladas (GC-MS / LC-MS) y espectrometría de masas",
       description:
         "**Módulo III (semanas 14–16).** Introducción a las **técnicas acopladas o hifenadas** (**GC-MS** y **LC-MS**). La **espectrometría de masas** como detector: introducción a la **interpretación de espectros de masas**. Retroalimentaciones prácticas. El **TERCER PARCIAL** cubre los temas del Módulo III.",
+      chapter: aifM3ChapterMs,
+      exercises: aifM3ExMs,
       hasLab: true,
       labProtocol: "Práctica 5: análisis de un espectro de masas.",
     },
@@ -776,6 +787,8 @@ export const aif: SubjectContent = {
     { term: "Valorar (valoración)", moduleSlug: "conceptos-previos", definition: "Agregar un valorante de concentración ya conocida sobre una muestra para averiguar cuánto analito hay en ella (p. ej., el % de pureza de una materia prima). El valorante ya debe estar estandarizado de antemano." },
     { term: "Estandarizar (estandarización)", moduleSlug: "conceptos-previos", definition: "Un caso particular de valorar, en el que el \"analito\" es el propio valorante: se valora frente a un patrón primario (pureza certificada ≥ 99,9 %) para hallar su concentración real, porque la nominal con la que se preparó casi nunca es exacta. Siempre se hace antes de usar ese valorante para valorar cualquier otra cosa." },
     { term: "Miliequivalente (meq)", moduleSlug: "conceptos-previos", definition: "No es una cantidad de masa, es una cantidad de \"poder reactivo\" (1 meq = 1/1000 de un mol de H⁺, OH⁻ o electrones intercambiados). El \"peso equivalente\" (p. ej. 172,2 mg/meq para la sulfanilamida) es una tasa de conversión, igual que un precio por kilo: te dice cuántos mg de esa sustancia equivalen a 1 meq. Para pasar de masa pesada a meq se divide: meq = masa (mg) ÷ peso equivalente (mg/meq) — el \"mg\" se cancela arriba y abajo, igual que al calcular cuántos kilos de fruta compras con cierto dinero y un precio por kilo." },
+    ...aifM3Glossary,
+    ...aifM3GlossaryMs,
   ],
 
   formulas: [
@@ -1070,6 +1083,8 @@ export const aif: SubjectContent = {
       derivation:
         "Suma tres contribuciones al ensanchamiento de banda: **A** (caminos de flujo desiguales, casi independiente de u), **B/u** (difusión longitudinal, importante a flujos bajos) y **Cu** (resistencia a la transferencia de masa, importante a flujos altos). El mínimo de H marca la velocidad de máxima eficiencia.\nH = altura equivalente a un plato teórico (HETP) — µm o mm.\nu = velocidad lineal media de la fase móvil — mm·s⁻¹.\nA, B, C = coeficientes de cada término.",
     },
+    ...aifM3Formulas,
+    ...aifM3FormulasMs,
   ],
 
   // Sistema de evaluación (PROGRAMA OFICIAL 2026-2, tal cual): tres módulos con
@@ -2859,7 +2874,10 @@ export const aif: SubjectContent = {
     // ── Módulo II (subgrupo J5) ──
     ...aifLabPracticesModuloII,
 
-    // ── Módulo III (cromatografía) ──
+    // ── Módulo III (cromatografía): P1 en aif-modulo3.ts, P2–P8 (GC) en aif-modulo3-gc.ts, P9 (HPLC-DAD) en aif-modulo3-hplc.ts ──
     ...aifLabPracticesModuloIII,
+    ...aifLabPracticesModuloIIIGC,
+    ...aifLabPracticesModuloIIIHPLC,
+    ...aifLabPracticesModuloIIIMS,
   ],
 };
