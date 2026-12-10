@@ -5,6 +5,14 @@ import { aifLabPracticesModuloIIIGC } from "./aif-modulo3-gc";
 import { aifLabPracticesModuloIIIHPLC } from "./aif-modulo3-hplc";
 import { aifLabPracticesModuloIIIMS } from "./aif-modulo3-ms";
 import { aifM3ChapterMs, aifM3ExMs, aifM3FormulasMs, aifM3GlossaryMs } from "./aif-modulo3-ms-clase";
+import {
+  aifM3ChapterApuntesFund,
+  aifM3ChapterApuntesHplcGc,
+  aifM3ExApuntesFund,
+  aifM3ExApuntesHplcGc,
+  aifM3FormulasApuntes,
+  aifM3GlossaryApuntes,
+} from "./aif-modulo3-apuntes-clase";
 import { aifM3ChapterFund, aifM3ChapterHplcGc, aifM3ExFund, aifM3ExHplcGc, aifM3Formulas, aifM3Glossary } from "./aif-modulo3-talleres";
 
 /**
@@ -726,8 +734,8 @@ export const aif: SubjectContent = {
       title: "Módulo III — Introducción a la cromatografía",
       description:
         "**Módulo III (semanas 11–12).** Introducción a la cromatografía: **historia y clasificación** de los métodos cromatográficos. **Fundamentación de la separación**: cromatograma, mecanismos de separación, retención (**k**), selectividad (**α**), eficiencia (**N**, HETP, **van Deemter**) y **resolución**. Partes principales de un sistema cromatográfico. **Idoneidad del sistema** (system suitability).",
-      chapter: aifM3ChapterFund,
-      exercises: aifM3ExFund,
+      chapter: [aifM3ChapterFund, aifM3ChapterApuntesFund].join("\n\n"),
+      exercises: [...aifM3ExFund, ...aifM3ExApuntesFund],
       hasLab: true,
       labProtocol:
         "Práctica 1 (Quiz 1): reconocimiento de un sistema de cromatografía líquida y uno de gases; verificación de calibración de micropipetas; partes principales (suministro de fases móviles, inyección, bombas, hornos, columnas, sistemas de detección) y mecanismos de separación. Seminario: Instrumentación HPLC y GC.",
@@ -737,8 +745,8 @@ export const aif: SubjectContent = {
       title: "Módulo III — Cromatografía líquida (HPLC) y de gases (GC)",
       description:
         "**Módulo III (semana 13).** Sistemas de **identificación y cuantificación**: **estándar externo**, **estándar interno** y **adición de estándar**. Fases móviles y estacionarias, inyección, bombas, hornos, columnas y sistemas de detección en HPLC y GC. Aplicación a la valoración de fármacos en un medicamento.",
-      chapter: aifM3ChapterHplcGc,
-      exercises: aifM3ExHplcGc,
+      chapter: [aifM3ChapterHplcGc, aifM3ChapterApuntesHplcGc].join("\n\n"),
+      exercises: [...aifM3ExHplcGc, ...aifM3ExApuntesHplcGc],
       hasLab: true,
       labProtocol:
         "Práctica 2: índices de retención de Kováts. Práctica 3: evaluación del cambio de distintos parámetros cromatográficos en la identificación y cuantificación de dos fármacos en un medicamento. Práctica 4: análisis de identificación y cuantificación de dos fármacos en un medicamento.",
@@ -789,6 +797,7 @@ export const aif: SubjectContent = {
     { term: "Miliequivalente (meq)", moduleSlug: "conceptos-previos", definition: "No es una cantidad de masa, es una cantidad de \"poder reactivo\" (1 meq = 1/1000 de un mol de H⁺, OH⁻ o electrones intercambiados). El \"peso equivalente\" (p. ej. 172,2 mg/meq para la sulfanilamida) es una tasa de conversión, igual que un precio por kilo: te dice cuántos mg de esa sustancia equivalen a 1 meq. Para pasar de masa pesada a meq se divide: meq = masa (mg) ÷ peso equivalente (mg/meq) — el \"mg\" se cancela arriba y abajo, igual que al calcular cuántos kilos de fruta compras con cierto dinero y un precio por kilo." },
     ...aifM3Glossary,
     ...aifM3GlossaryMs,
+    ...aifM3GlossaryApuntes,
   ],
 
   formulas: [
@@ -1085,6 +1094,7 @@ export const aif: SubjectContent = {
     },
     ...aifM3Formulas,
     ...aifM3FormulasMs,
+    ...aifM3FormulasApuntes,
   ],
 
   // Sistema de evaluación (PROGRAMA OFICIAL 2026-2, tal cual): tres módulos con
