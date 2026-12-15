@@ -13,6 +13,36 @@ import {
   aifM3FormulasApuntes,
   aifM3GlossaryApuntes,
 } from "./aif-modulo3-apuntes-clase";
+import {
+  aifM3ChapterOral,
+  aifM3ExOral,
+  aifM3FormulasOral,
+  aifM3GlossaryOral,
+} from "./aif-modulo3-oral";
+import {
+  aifM3ChapterPracticaHplc,
+  aifM3ExPracticaHplc,
+  aifM3FormulasPracticaHplc,
+  aifM3GlossaryPracticaHplc,
+} from "./aif-modulo3-practica-hplc-slides";
+import {
+  aifM3ChapterPracticaGc,
+  aifM3ExPracticaGc,
+  aifM3FormulasPracticaGc,
+  aifM3GlossaryPracticaGc,
+} from "./aif-modulo3-practica-gc-slides";
+import {
+  aifM3ChapterInformeKovats,
+  aifM3ExInformeKovats,
+  aifM3FormulasInformeKovats,
+  aifM3GlossaryInformeKovats,
+} from "./aif-modulo3-informe-kovats";
+import {
+  aifM3ChapterIdoneidad,
+  aifM3ExIdoneidad,
+  aifM3FormulasIdoneidad,
+  aifM3GlossaryIdoneidad,
+} from "./aif-modulo3-idoneidad-factores";
 import { aifM3ChapterFund, aifM3ChapterHplcGc, aifM3ExFund, aifM3ExHplcGc, aifM3Formulas, aifM3Glossary } from "./aif-modulo3-talleres";
 
 /**
@@ -734,8 +764,8 @@ export const aif: SubjectContent = {
       title: "Módulo III — Introducción a la cromatografía",
       description:
         "**Módulo III (semanas 11–12).** Introducción a la cromatografía: **historia y clasificación** de los métodos cromatográficos. **Fundamentación de la separación**: cromatograma, mecanismos de separación, retención (**k**), selectividad (**α**), eficiencia (**N**, HETP, **van Deemter**) y **resolución**. Partes principales de un sistema cromatográfico. **Idoneidad del sistema** (system suitability).",
-      chapter: [aifM3ChapterFund, aifM3ChapterApuntesFund].join("\n\n"),
-      exercises: [...aifM3ExFund, ...aifM3ExApuntesFund],
+      chapter: [aifM3ChapterFund, aifM3ChapterApuntesFund, aifM3ChapterOral, aifM3ChapterIdoneidad].join("\n\n"),
+      exercises: [...aifM3ExFund, ...aifM3ExApuntesFund, ...aifM3ExOral, ...aifM3ExIdoneidad],
       hasLab: true,
       labProtocol:
         "Práctica 1 (Quiz 1): reconocimiento de un sistema de cromatografía líquida y uno de gases; verificación de calibración de micropipetas; partes principales (suministro de fases móviles, inyección, bombas, hornos, columnas, sistemas de detección) y mecanismos de separación. Seminario: Instrumentación HPLC y GC.",
@@ -745,8 +775,8 @@ export const aif: SubjectContent = {
       title: "Módulo III — Cromatografía líquida (HPLC) y de gases (GC)",
       description:
         "**Módulo III (semana 13).** Sistemas de **identificación y cuantificación**: **estándar externo**, **estándar interno** y **adición de estándar**. Fases móviles y estacionarias, inyección, bombas, hornos, columnas y sistemas de detección en HPLC y GC. Aplicación a la valoración de fármacos en un medicamento.",
-      chapter: [aifM3ChapterHplcGc, aifM3ChapterApuntesHplcGc].join("\n\n"),
-      exercises: [...aifM3ExHplcGc, ...aifM3ExApuntesHplcGc],
+      chapter: [aifM3ChapterHplcGc, aifM3ChapterApuntesHplcGc, aifM3ChapterPracticaHplc, aifM3ChapterPracticaGc, aifM3ChapterInformeKovats].join("\n\n"),
+      exercises: [...aifM3ExHplcGc, ...aifM3ExApuntesHplcGc, ...aifM3ExPracticaHplc, ...aifM3ExPracticaGc, ...aifM3ExInformeKovats],
       hasLab: true,
       labProtocol:
         "Práctica 2: índices de retención de Kováts. Práctica 3: evaluación del cambio de distintos parámetros cromatográficos en la identificación y cuantificación de dos fármacos en un medicamento. Práctica 4: análisis de identificación y cuantificación de dos fármacos en un medicamento.",
@@ -798,6 +828,11 @@ export const aif: SubjectContent = {
     ...aifM3Glossary,
     ...aifM3GlossaryMs,
     ...aifM3GlossaryApuntes,
+    ...aifM3GlossaryOral,
+    ...aifM3GlossaryPracticaHplc,
+    ...aifM3GlossaryPracticaGc,
+    ...aifM3GlossaryInformeKovats,
+    ...aifM3GlossaryIdoneidad,
   ],
 
   formulas: [
@@ -1095,6 +1130,11 @@ export const aif: SubjectContent = {
     ...aifM3Formulas,
     ...aifM3FormulasMs,
     ...aifM3FormulasApuntes,
+    ...aifM3FormulasOral,
+    ...aifM3FormulasPracticaHplc,
+    ...aifM3FormulasPracticaGc,
+    ...aifM3FormulasInformeKovats,
+    ...aifM3FormulasIdoneidad,
   ],
 
   // Sistema de evaluación (PROGRAMA OFICIAL 2026-2, tal cual): tres módulos con

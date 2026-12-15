@@ -359,7 +359,7 @@ export const aifM3ChapterApuntesHplcGc = [
   "",
   "**Límite (complemento):** el porcentaje es real **solo si todos los compuestos dan la misma respuesta en el detector**; si no, se necesitan factores de respuesta. (Ejercicio 5.)",
   "",
-  "**Pendiente de la clase:** *Ejercicio número 3 → determinación del contenido de metanol* (los datos no están en el cuaderno).",
+  "**Tarea de la clase:** *Ejercicio número 3 → determinación del contenido de metanol*. Los datos no están en el cuaderno, pero sí en el PDF «Formato Taller 3: Sistemas de cuantificación» y en la guía del profesor; está **resuelto** en este módulo como «Ejercicio 3 del profesor — Metanol en una bebida alcohólica por GC (estándar externo e interno)».",
   "",
   "#### Qué debes llevarte",
   "",
