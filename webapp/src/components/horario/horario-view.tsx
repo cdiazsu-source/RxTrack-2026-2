@@ -112,9 +112,6 @@ export function HorarioView() {
   const nextKey = todayBreak ? null : (info?.next?.key ?? null);
 
   const visible = courses.filter((c) => !s.hidden.includes(c.id));
-  const credits = visible.reduce((a, c) => a + (c.credits ?? 0), 0);
-  const hours = visible.reduce((a, c) => a + weeklyHours(c), 0);
-  const subjects = visible.filter((c) => c.credits || c.code).length;
 
   function openByKey(key: string) {
     if (key.startsWith("p:")) {
@@ -140,24 +137,6 @@ export function HorarioView() {
 
   return (
     <div className="flex flex-col gap-4">
-      {/* Resumen */}
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="flex w-full gap-2 sm:w-auto sm:gap-2.5">
-          {(
-            [
-              [credits, "créditos"],
-              [fmtH(hours), "horas de clase / semana"],
-              [subjects, "asignaturas"],
-            ] as const
-          ).map(([n, label]) => (
-            <div key={label} className="min-w-0 flex-1 rounded-xl border border-border bg-card px-3 py-2 sm:min-w-28 sm:flex-none sm:px-4">
-              <b className="block text-xl tabular-nums">{n}</b>
-              <span className="text-xs text-muted-foreground">{label}</span>
-            </div>
-          ))}
-        </div>
-      </div>
-
       {/* Ahora / siguiente */}
       <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1 rounded-xl border border-border border-l-4 border-l-destructive bg-card px-4 py-2.5 text-sm" aria-live="polite">
         {info && now ? (

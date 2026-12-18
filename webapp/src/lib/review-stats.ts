@@ -34,15 +34,16 @@ export type ReviewStats = {
   total: number;
 };
 
-export async function getReviewStats(now: Date = new Date()): Promise<ReviewStats> {
+export async function getReviewStats(now: Date = new Date(), subjectIds?: string[]): Promise<ReviewStats> {
+  const bySubject = subjectIds ? { subjectId: { in: subjectIds } } : {};
   const todayKey = dayKey(now.getTime());
   // Medianoche de Bogotá del primer día de la ventana de actividad.
   const since = new Date(new Date(`${dayKey(now.getTime() - (ACTIVITY_DAYS - 1) * DAY)}T00:00:00.000Z`).getTime() + BOGOTA_MS);
 
   const [cards, logs] = await Promise.all([
-    prisma.flashcard.findMany({ where: { suspended: false }, select: { fsrsState: true, stability: true, dueDate: true } }),
+    prisma.flashcard.findMany({ where: { suspended: false, ...bySubject }, select: { fsrsState: true, stability: true, dueDate: true } }),
     prisma.flashcardReviewLog.findMany({
-      where: { reviewedAt: { gte: since } },
+      where: { reviewedAt: { gte: since }, ...bySubject },
       select: { rating: true, state: true, reviewedAt: true },
     }),
   ]);

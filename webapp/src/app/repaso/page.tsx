@@ -7,11 +7,16 @@ import { Card } from "@/components/ui/card";
 import { ProgressRing } from "@/components/progress-ring";
 import { HelpHint } from "@/components/help-hint";
 import { ReviewCharts } from "@/components/review-charts";
+import { SemesterTabs } from "@/components/semester-tabs";
+import { pickSemester, semesterLabel, semestersOf } from "@/lib/semester";
 
 export const dynamic = "force-dynamic";
 
-export default async function RepasoPage() {
-  const subjects = await listSubjects();
+export default async function RepasoPage({ searchParams }: { searchParams: { s?: string } }) {
+  const allSubjects = await listSubjects();
+  const semesters = semestersOf(allSubjects);
+  const semester = pickSemester(searchParams.s, semesters);
+  const subjects = allSubjects.filter((s) => s.semester === semester);
   const now = new Date();
 
   const stats = await Promise.all(
@@ -25,18 +30,21 @@ export default async function RepasoPage() {
   );
 
   const totalDue = stats.reduce((a, b) => a + b.due, 0);
-  const reviewStats = await getReviewStats(now);
+  const reviewStats = await getReviewStats(now, subjects.map((s) => s.id));
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="flex items-center gap-1.5 text-2xl font-bold">
-          Repaso
-          <HelpHint k="repaso" />
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {totalDue === 0 ? "Nada pendiente hoy. 👌" : `${totalDue} tarjeta(s) para hoy en total.`}
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="flex items-center gap-1.5 text-2xl font-bold">
+            Repaso
+            <HelpHint k="repaso" />
+          </h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {totalDue === 0 ? "Nada pendiente hoy. 👌" : `${totalDue} tarjeta(s) para hoy en total.`} · Semestre {semesterLabel(semester)}
+          </p>
+        </div>
+        <SemesterTabs current={semester} semesters={semesters} basePath="/repaso" />
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">

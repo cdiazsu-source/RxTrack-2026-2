@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 import type { SubjectScope, ViewProfile } from "@/lib/auth";
 import { logout } from "@/lib/actions/auth";
 import { stopViewAs } from "@/lib/actions/view-as";
-import { SubjectSwitcher, semesterLabel, type SwitcherSubject } from "@/components/subject-switcher";
+import { SubjectSwitcher, type SwitcherSubject } from "@/components/subject-switcher";
 import { SearchDialog } from "@/components/search-dialog";
 import { QuickCapture } from "@/components/quick-capture";
 import { ViewAsMenu } from "@/components/view-as-menu";
@@ -17,7 +17,7 @@ import { DevModeToggle } from "@/components/dev-mode-toggle";
 import { SIDE_ICON_BTN, SIDE_ICON_TIP } from "@/components/side-icon";
 import { subjectIcon } from "@/lib/subject-icons";
 import { BRAND_CREDIT, BRAND_SUBTITLE } from "@/lib/brand";
-import { ACTIVE_SUBJECT_SEMESTER } from "@/lib/semester";
+import { ACTIVE_SUBJECT_SEMESTER, semesterLabel, semestersOf } from "@/lib/semester";
 
 /** Fecha del último cambio a la app. Actualízala a mano al publicar cambios. */
 const LAST_MODIFIED = "18 dic 2026";
@@ -87,7 +87,7 @@ function SideItem({
  * la última elección, para no abrir en uno viejo); al entrar a una asignatura de otro semestre, el menú pasa solo a él.
  */
 function SidebarSubjects({ subjects, pathname }: { subjects: SwitcherSubject[]; pathname: string }) {
-  const semesters = Array.from(new Set(subjects.map((s) => s.semester))).sort().reverse();
+  const semesters = semestersOf(subjects);
   const fallback = semesters.includes(ACTIVE_SUBJECT_SEMESTER) ? ACTIVE_SUBJECT_SEMESTER : (semesters[0] ?? "");
   const [semester, setSemester] = useState(fallback);
 

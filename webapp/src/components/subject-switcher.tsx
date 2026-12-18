@@ -4,18 +4,16 @@ import { useRouter, usePathname } from "next/navigation";
 
 import { Select } from "@/components/ui/select";
 import { SUBJECT_SECTION_SEGMENTS } from "@/lib/subject-sections";
+import { semesterLabel, semestersOf } from "@/lib/semester";
 
 export type SwitcherSubject = { id: string; code: string; name: string; semester: string };
-
-/** «2027-1» → «2027-1S» (como se nombra el semestre en la app). */
-export const semesterLabel = (semester: string) => `${semester}S`;
 
 /** Conmuta de asignatura sin salir de la sección actual cuando es posible. */
 export function SubjectSwitcher({ subjects }: { subjects: SwitcherSubject[] }) {
   const router = useRouter();
   const pathname = usePathname();
   // Semestres presentes, el más reciente primero (las asignaturas de cada uno van agrupadas).
-  const semesters = Array.from(new Set(subjects.map((s) => s.semester))).sort().reverse();
+  const semesters = semestersOf(subjects);
 
   const parts = pathname.split("/").filter(Boolean); // ["aif", "modulos", ...]
   const current = subjects.find((s) => s.id === parts[0])?.id ?? "";

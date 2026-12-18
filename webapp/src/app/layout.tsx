@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 
+import { inboxActiveWhere } from "@/lib/semester";
 import { SiteNav, MainFrame } from "@/components/site-nav";
 import { PwaRegister } from "@/components/pwa-register";
 import { Toaster } from "@/components/ui/toast";
@@ -51,7 +52,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     );
   }
 
-  const [editable, contributor, session, realLvl, devAvailable, devOn, subjects, inboxCount] = await Promise.all([
+  const [editable, contributor, session, realLvl, devAvailable, devOn, subjects] = await Promise.all([
     canEdit(),
     canContribute(),
     getSession(),
@@ -59,8 +60,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     canUseDeveloperMode(),
     developerModeOn(),
     listSubjects(),
-    prisma.inboxItem.count({ where: { triagedAt: null } }).catch(() => 0),
   ]);
+  const inboxCount = await prisma.inboxItem
+    .count({ where: { triagedAt: null, ...inboxActiveWhere(subjects) } })
+    .catch(() => 0);
   const navSubjects = subjects.map((s) => ({ id: s.id, code: s.code, name: s.name, semester: s.semester }));
   const viewingAs = session.authed && session.viewingAs;
   const realFull = realLvl === "full";

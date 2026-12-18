@@ -9,7 +9,7 @@ import { RestrictedHome } from "@/components/restricted-home";
 import { listSubjects } from "@/lib/subjects";
 import { getSubjectProgress } from "@/lib/queries";
 import { buildFeed } from "@/lib/feed";
-import { ACTIVE_SUBJECT_SEMESTER, CALENDAR_SINCE, FEED_SINCE, bogotaTodayIso, semesterWeeksState } from "@/lib/semester";
+import { ACTIVE_SUBJECT_SEMESTER, CALENDAR_SINCE, FEED_SINCE, bogotaTodayIso, inboxActiveWhere, semesterWeeksState } from "@/lib/semester";
 import { tickStreak } from "@/lib/actions/semester";
 import { pct, semesterProgress, nextStreakMilestone } from "@/lib/progress";
 import { relativeDays, urgencyOf, daysFromToday } from "@/lib/relative-time";
@@ -63,8 +63,8 @@ export default async function SemesterPage() {
       select: { id: true, name: true, date: true, subject: { select: { id: true, code: true } } },
     }),
     tickStreak().catch(() => 0),
-    prisma.inboxItem.findMany({ where: { triagedAt: null }, orderBy: { createdAt: "desc" }, take: 5 }),
-    prisma.inboxItem.count({ where: { triagedAt: null } }),
+    prisma.inboxItem.findMany({ where: { triagedAt: null, ...inboxActiveWhere(subjects) }, orderBy: { createdAt: "desc" }, take: 5 }),
+    prisma.inboxItem.count({ where: { triagedAt: null, ...inboxActiveWhere(subjects) } }),
   ]);
 
   const quickNotes: QuickNoteView[] = pendingNotes.map((n) => ({

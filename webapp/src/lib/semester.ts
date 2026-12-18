@@ -12,6 +12,31 @@ export const ACTIVE_SEMESTER = "2027-1S";
 /** Valor de `Subject.semester` de las asignaturas del semestre activo (la portada solo lista estas). */
 export const ACTIVE_SUBJECT_SEMESTER = "2027-1";
 
+/** «2027-1» → «2027-1S» (como se nombra el semestre en la app). */
+export const semesterLabel = (semester: string) => `${semester}S`;
+
+/** Semestres presentes entre las asignaturas, el más reciente primero. */
+export const semestersOf = (subjects: { semester: string }[]) =>
+  Array.from(new Set(subjects.map((s) => s.semester))).sort().reverse();
+
+/**
+ * Semestre que muestra una página con vista por semestre (`?s=2026-2`): el pedido si existe,
+ * y si no el activo (o el más reciente, si el activo aún no tiene asignaturas).
+ */
+export function pickSemester(param: string | undefined, known: string[]): string {
+  if (param && known.includes(param)) return param;
+  return known.includes(ACTIVE_SUBJECT_SEMESTER) ? ACTIVE_SUBJECT_SEMESTER : (known[0] ?? ACTIVE_SUBJECT_SEMESTER);
+}
+
+/**
+ * Notas de la bandeja que se ven por defecto: las sin asignatura y las de asignaturas del semestre
+ * activo. Las ligadas a asignaturas de semestres anteriores se ven al elegir ese semestre.
+ */
+export const inboxActiveWhere = (subjects: { id: string; semester: string }[]) => {
+  const hidden = subjects.filter((s) => s.semester !== ACTIVE_SUBJECT_SEMESTER).map((s) => s.id);
+  return { OR: [{ subjectId: null }, { subjectId: { notIn: hidden } }] };
+};
+
 /** «Últimas actualizaciones» de la portada arranca vacío: solo muestra actividad desde esta hora (Bogotá). */
 export const FEED_SINCE = new Date("2026-12-19T00:00:00-05:00");
 
