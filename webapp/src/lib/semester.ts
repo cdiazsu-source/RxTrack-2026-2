@@ -9,6 +9,9 @@
 
 export const ACTIVE_SEMESTER = "2027-1S";
 
+/** Valor de `Subject.semester` de las asignaturas del semestre activo (la portada solo lista estas). */
+export const ACTIVE_SUBJECT_SEMESTER = "2027-1";
+
 /** «Últimas actualizaciones» de la portada arranca vacío: solo muestra actividad desde esta hora (Bogotá). */
 export const FEED_SINCE = new Date("2026-12-19T00:00:00-05:00");
 

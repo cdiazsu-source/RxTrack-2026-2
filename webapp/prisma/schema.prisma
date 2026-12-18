@@ -586,6 +586,8 @@ enum TaskStatus {
   HECHA
 }
 
+/// SIN USO en la app desde el 18-dic-2026 (se quitó «Tareas de Diana» de la portada); la tabla y sus
+/// filas se conservan a propósito para no borrar datos.
 /// Tarea que Cesar le asigna a Diana (p. ej. "extraer el texto de las
 /// diapositivas de la clase 3", "transcribir el audio con Buzz"). subjectId /
 /// moduleId son enlaces blandos (sin FK), como en KeyDate.

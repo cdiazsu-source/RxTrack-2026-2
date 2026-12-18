@@ -2,17 +2,14 @@ import { SectionRail } from "@/components/section-rail";
 import Link from "next/link";
 
 import { prisma } from "@/lib/prisma";
-import { getSession, canEdit } from "@/lib/session";
+import { getSession } from "@/lib/session";
 import { canViewHome } from "@/lib/auth";
 import { Greeting } from "@/components/greeting";
 import { RestrictedHome } from "@/components/restricted-home";
-import { GuestAccessCard } from "@/components/guest-access-card";
-import { getGuestActivity } from "@/lib/activity";
 import { listSubjects } from "@/lib/subjects";
 import { getSubjectProgress } from "@/lib/queries";
 import { buildFeed } from "@/lib/feed";
-import { CALENDAR_SINCE, FEED_SINCE, bogotaTodayIso, semesterWeeksState } from "@/lib/semester";
-import { TasksPanel, type TaskView, type TaskSubjectRef } from "@/components/tasks-panel";
+import { ACTIVE_SUBJECT_SEMESTER, CALENDAR_SINCE, FEED_SINCE, bogotaTodayIso, semesterWeeksState } from "@/lib/semester";
 import { tickStreak } from "@/lib/actions/semester";
 import { pct, semesterProgress, nextStreakMilestone } from "@/lib/progress";
 import { relativeDays, urgencyOf, daysFromToday } from "@/lib/relative-time";
@@ -29,7 +26,7 @@ import { cn } from "@/lib/utils";
 export const dynamic = "force-dynamic";
 
 export default async function SemesterPage() {
-  const [session, subjects, canManageTasks] = await Promise.all([getSession(), listSubjects(), canEdit()]);
+  const [session, subjects] = await Promise.all([getSession(), listSubjects()]);
 
   // Sesión acotada con vista de portada (Profe): solo las asignaturas de su alcance, sin
   // tareas, racha, actividad ni notas. Sale antes de leer nada más y de tocar la racha.
@@ -53,11 +50,11 @@ export default async function SemesterPage() {
     );
   }
 
-  // Solo Cesar (acceso total, sin "Ver como") ve cuándo entraron las cuentas invitadas.
-  const guests = canManageTasks && session.authed && !session.viewingAs && !session.scope ? await getGuestActivity() : [];
+  // La portada lista solo las asignaturas del semestre activo (2027-1S); las de 2026-2S ya terminaron.
+  const activeSubjects = subjects.filter((s) => s.semester === ACTIVE_SUBJECT_SEMESTER);
 
-  const [progressBySubject, meta, feed, allDates, streakDays, taskRows, taskModules, pendingNotes, pendingNotesCount] = await Promise.all([
-    Promise.all(subjects.map((s) => getSubjectProgress(s.id))),
+  const [progressBySubject, meta, feed, allDates, streakDays, pendingNotes, pendingNotesCount] = await Promise.all([
+    Promise.all(activeSubjects.map((s) => getSubjectProgress(s.id))),
     prisma.semesterMeta.findUnique({ where: { id: "singleton" } }),
     buildFeed({ limit: 18, since: FEED_SINCE }),
     prisma.keyDate.findMany({
@@ -66,26 +63,10 @@ export default async function SemesterPage() {
       select: { id: true, name: true, date: true, subject: { select: { id: true, code: true } } },
     }),
     tickStreak().catch(() => 0),
-    prisma.assignedTask.findMany({ orderBy: [{ status: "asc" }, { createdAt: "desc" }] }),
-    prisma.module.findMany({ orderBy: { order: "asc" }, select: { id: true, title: true, subjectId: true } }),
     prisma.inboxItem.findMany({ where: { triagedAt: null }, orderBy: { createdAt: "desc" }, take: 5 }),
     prisma.inboxItem.count({ where: { triagedAt: null } }),
   ]);
 
-  const tasks: TaskView[] = taskRows.map((t) => ({
-    id: t.id,
-    title: t.title,
-    detail: t.detail,
-    status: t.status,
-    subjectId: t.subjectId,
-    moduleId: t.moduleId,
-  }));
-  const taskSubjects: TaskSubjectRef[] = subjects.map((s) => ({
-    id: s.id,
-    code: s.code,
-    name: s.name,
-    modules: taskModules.filter((m) => m.subjectId === s.id).map((m) => ({ id: m.id, title: m.title })),
-  }));
   const quickNotes: QuickNoteView[] = pendingNotes.map((n) => ({
     id: n.id,
     text: n.text,
@@ -93,7 +74,6 @@ export default async function SemesterPage() {
     subjectCode: subjects.find((s) => s.id === n.subjectId)?.code ?? null,
     createdAt: n.createdAt.toISOString(),
   }));
-  const showTasks = canManageTasks || tasks.some((t) => t.status !== "HECHA");
 
   const weeks = semesterWeeksState(bogotaTodayIso());
   const semPct = pct(semesterProgress(progressBySubject));
@@ -111,7 +91,6 @@ export default async function SemesterPage() {
     <div className="flex flex-col gap-6 lg:pr-14">
       <SectionRail
         items={[
-          ...(showTasks ? [{ id: "tareas", label: "Tareas", icon: "checks" as const }] : []),
           { id: "resumen", label: "Resumen y lo que sigue", icon: "gauge" },
           { id: "asignaturas", label: "Asignaturas", icon: "grid" },
           { id: "actividad", label: "Últimas actualizaciones", icon: "history" },
@@ -122,15 +101,7 @@ export default async function SemesterPage() {
         <Greeting name={session.name} />
       )}
 
-      <GuestAccessCard guests={guests} />
-
       <ResumeBanner route={meta?.resumeRoute ?? null} label={meta?.resumeLabel ?? null} note={meta?.resumeNote ?? null} />
-
-      {showTasks && (
-        <section id="tareas" className="scroll-mt-24">
-          <TasksPanel tasks={tasks} canManage={canManageTasks} subjects={taskSubjects} />
-        </section>
-      )}
 
       <div id="resumen" className="flex scroll-mt-24 flex-col gap-4">
       <SemesterWeeks state={weeks} />
@@ -185,7 +156,7 @@ export default async function SemesterPage() {
       <section id="asignaturas" className="flex scroll-mt-24 flex-col gap-3">
         <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Asignaturas</h2>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {subjects.map((s, i) => (
+          {activeSubjects.map((s, i) => (
             <Link key={s.id} href={`/${s.id}`} className="press-card block">
               <Card className="flex h-full items-center gap-4 p-4 transition-shadow hover:shadow-card-hover">
                 <ProgressRing value={pct(progressBySubject[i])} size={52} stroke={5} />

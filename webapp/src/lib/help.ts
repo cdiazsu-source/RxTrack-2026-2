@@ -77,8 +77,6 @@ export const HELP: Record<string, string> = {
   // ---- Portada ----
   ahora:
     "Lo más cercano en el tiempo de todas las asignaturas: parciales y entregas con fecha puesta. Máximo 3, para no abrumar. No se edita aquí; las fechas se ponen en cada asignatura → «Fechas».",
-  tareas:
-    "Encargos concretos que Cesar le asigna a Diana (extraer el texto de unas diapositivas, transcribir un audio con Buzz…). Cesar crea, edita y borra; Diana mueve el estado Pendiente → En curso → Hecha y pega el resultado donde corresponda (apuntes, transcripción). El panel se oculta si no hay tareas y no eres Cesar.",
   feed:
     "«Últimas actualizaciones»: notas de bitácora, subtareas completadas, proyectos nuevos y apuntes de clase trabajados, mezclados por fecha. Toda la fila enlaza a su proyecto o módulo; debajo, titilando, aparece lo que sigue. Es donde ves qué hizo la otra persona y qué falta.",
   "resume-banner":
