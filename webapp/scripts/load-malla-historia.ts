@@ -9,6 +9,8 @@
  * Reglas (nunca pisa lo que ya tocaste en la app):
  *  - Si la malla está vacía, primero inserta el plan (`MALLA_PLAN`), igual que «Cargar el plan de estudios».
  *  - Solo cambia filas que sigan «por ver»; las que ya marcaste (vista / en curso) no se tocan.
+ *    Única excepción: el bloque `CURSANDO` (semestre en curso, 2026-2S) pasa «en curso» → «vista» con la
+ *    nota definitiva ya publicada, y deja «en curso» la que aún no tiene definitiva. Nunca toca una «vista».
  *  - Es idempotente: una materia que ya está en la malla (mismo nombre) se salta.
  *  - Los intentos reprobados o perdidos del historial (Principios de análisis, Química orgánica II, Bioquímica)
  *    no se cargan: lo que cuenta es la repetición aprobada.
@@ -73,6 +75,20 @@ const H: Hist[] = [
   { period: "—", name: "Introducción a la farmacia", credits: 2, grade: null, plan: "Introducción a la farmacia" },
 ];
 
+/**
+ * Semestre en curso (2026-2S, semestre VI de la malla), según el SIA del 18-dic-2026.
+ * `grade` = nota definitiva ya publicada; `null` = «SIN DEFINITIVA» (sigue «en curso»).
+ * Farmacia química II no figura: no se cursa este semestre y queda «por ver».
+ */
+const CURSANDO: { name: string; grade: number | null }[] = [
+  { name: "Administración farmacéutica", grade: 4.5 },
+  { name: "Análisis instrumental farmacéutico", grade: null },
+  { name: "Biofarmacia y farmacocinética", grade: 3.5 },
+  { name: "Farmacología general", grade: 4.0 },
+  { name: "Farmacotecnia II", grade: 3.7 },
+  { name: "Salud pública y farmacia", grade: 4.5 },
+];
+
 /** Fila genérica del plan -> (nombre, créditos exigidos de ese componente). */
 const GENERIC = {
   OF: { name: "Optativa de fundamentación", required: 9 },
@@ -133,6 +149,25 @@ async function main() {
     log.push(`✓ ${h.period}  ${h.name}  (${h.credits} cr${h.grade != null ? `, ${h.grade.toFixed(1)}` : ""})`);
   }
 
+  // Semestre en curso: nota definitiva → «vista»; sin definitiva → «en curso».
+  for (const c of CURSANDO) {
+    const row = rows.find((r) => !used.has(r.id) && norm(r.name) === norm(c.name) && r.status !== "APROBADA");
+    if (!row) {
+      log.push(`= ya está: ${c.name}`);
+      continue;
+    }
+    used.add(row.id);
+    if (c.grade != null) {
+      updates.push({ id: row.id, data: { status: "APROBADA", grade: c.grade } });
+      log.push(`✓ 2026-2S  ${c.name}  (${row.credits} cr, ${c.grade.toFixed(1)}) — definitiva`);
+    } else if (row.status !== "EN_CURSO") {
+      updates.push({ id: row.id, data: { status: "EN_CURSO", grade: null } });
+      log.push(`~ 2026-2S  ${c.name}  (${row.credits} cr) — en curso, sin definitiva`);
+    } else {
+      log.push(`~ 2026-2S  ${c.name}  (${row.credits} cr) — sigue en curso, sin definitiva`);
+    }
+  }
+
   // Si una optativa/libre elección ya cubrió lo exigido con menos filas de las que traía el plan, o se
   // quedó corta sin filas libres, deja la fila pendiente con los créditos que realmente faltan.
   const extra: { semester: number; name: string; credits: number; area: string; order: number }[] = [];
@@ -170,7 +205,10 @@ async function main() {
     `\n${DRY ? "[simulación] " : ""}Vistas: ${t.credits.APROBADA} cr · En curso: ${t.credits.EN_CURSO} cr · Faltan: ${t.credits.PENDIENTE} cr · Total: ${t.totalCredits} cr` +
       ` · Promedio ponderado: ${t.average?.toFixed(2) ?? "—"}`,
   );
-  console.log("Referencia del SIA: 119 aprobados, 17 inscritos, 66 pendientes, promedio académico 4.0.");
+  console.log(
+    "Referencia del SIA (historia a 2026-1S): 119 aprobados, 17 inscritos, 66 pendientes, promedio académico 4.0.\n" +
+      "Al cerrar 2026-2S con las 5 definitivas: 132 cr vistos, 4 en curso (Análisis instrumental, sin definitiva).",
+  );
 }
 
 main()
