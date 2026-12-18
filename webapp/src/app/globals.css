@@ -41,6 +41,15 @@
     --warning: 32 90% 42%;
     --warning-foreground: 0 0% 100%;
 
+    /* Mapa de la malla (components/malla-map.tsx): un tono por componente del plan. Se leen como
+       hsl(var(--g)) para el texto y el borde, y hsl(var(--g) / 0.14) para el relleno; sobre ese tinte
+       el texto cumple 4,5:1. Ninguno es verde ni ámbar: esos dos marcan «desbloquea» y «necesita». */
+    --malla-fund: 186 55% 28%; /* fundamentación: verde azulado */
+    --malla-farm: 304 100% 33%; /* farmacéutica: magenta (= primary) */
+    --malla-bio: 216 62% 38%; /* biomédica: azul */
+    --malla-soc: 22 78% 33%; /* sociohumanística: naranja tostado */
+    --malla-otro: 308 8% 38%; /* optativas, libre elección y trabajo de grado: gris ciruela */
+
     --border: 305 30% 88%;
     --input: 305 30% 88%;
     --ring: 304 100% 33%;

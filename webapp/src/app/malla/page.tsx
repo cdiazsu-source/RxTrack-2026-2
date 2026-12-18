@@ -8,7 +8,7 @@ import { MALLA_GRADE_THRESHOLD, MALLA_PLAN_CREDITS } from "@/lib/malla-plan";
 import { Card, CardContent } from "@/components/ui/card";
 import { ProgressRing } from "@/components/progress-ring";
 import { ProgressBar } from "@/components/ui/progress";
-import { MallaBoard } from "@/components/malla-board";
+import { MallaViews } from "@/components/malla-views";
 import { MallaCharts } from "@/components/malla-charts";
 import { LoadPlanButton, MallaImport } from "@/components/malla-import";
 
@@ -41,7 +41,7 @@ export default async function MallaPage() {
           Malla académica
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Tu carrera semestre a semestre: lo que ya viste, lo que cursas y lo que falta. Toca el círculo de una asignatura para cambiar su estado.
+          Tu carrera semestre a semestre: lo que ya viste, lo que cursas y lo que falta. Míralo como mapa de casillas o como tablero de tarjetas.
         </p>
       </div>
 
@@ -90,14 +90,7 @@ export default async function MallaPage() {
             </CardContent>
           </Card>
           <MallaCharts stats={semesterStats(rows)} average={t.average} />
-          <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground" aria-label="Leyenda">
-            <li>○ Por ver</li>
-            <li className="text-primary">◔ En curso</li>
-            <li className="text-success">✓ Vista</li>
-            <li>Créditos: barra verde = vistos, magenta = en curso</li>
-            <li>Toca el nombre de una materia para ver qué necesita y qué desbloquea</li>
-          </ul>
-          <MallaBoard rows={rows} canEdit />
+          <MallaViews rows={rows} canEdit />
           <div className="flex flex-wrap items-start gap-3">
             <LoadPlanButton />
             <span className="text-xs text-muted-foreground">Vuelve a pulsarlo si quieres recuperar filas del plan que borraste.</span>
