@@ -37,12 +37,18 @@ export default async function SemesterPage() {
     return (
       <RestrictedHome
         name={session.name}
-        subjects={subjects.map((s) => ({
-          id: s.id,
-          code: s.code,
-          name: s.name,
-          allowed: session.scope!.some((sc) => sc.subject === s.id),
-        }))}
+        // Las asignaturas de semestres nuevos que la cuenta no tiene asignadas no se listan
+        // (antes salían todas, y las no asignadas deshabilitadas).
+        subjects={subjects
+          .map((s) => ({
+            id: s.id,
+            code: s.code,
+            name: s.name,
+            semester: s.semester,
+            allowed: session.scope!.some((sc) => sc.subject === s.id),
+          }))
+          .filter((s) => s.allowed || s.semester === "2026-2")
+          .map(({ semester: _semester, ...row }) => row)}
       />
     );
   }

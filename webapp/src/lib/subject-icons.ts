@@ -3,8 +3,12 @@ import {
   BriefcaseMedical,
   ChartSpline,
   FlaskConical,
+  ClipboardCheck,
   HeartPulse,
   Pill,
+  Scale,
+  Skull,
+  Stethoscope,
   Syringe,
   type LucideIcon,
 } from "lucide-react";
@@ -21,6 +25,10 @@ const SUBJECT_ICONS: Record<string, LucideIcon> = {
   af: BriefcaseMedical, // Administración farmacéutica: gestión del servicio
   spf: HeartPulse, // Salud pública y farmacia: salud de la población
   bfc: ChartSpline, // Biofarmacia y farmacocinética: curva concentración-tiempo
+  fe: Stethoscope, // Farmacología especial: fármacos por sistemas y su uso clínico
+  tx: Skull, // Toxicología: efectos adversos y tóxicos
+  lf: Scale, // Legislación farmacéutica: normas
+  gs: ClipboardCheck, // Gestión en servicios farmacéuticos: procesos y calidad
 };
 
 export function subjectIcon(subjectId: string): LucideIcon {

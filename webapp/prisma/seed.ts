@@ -47,6 +47,7 @@ async function seedSubject(content: (typeof ALL_SUBJECTS)[number], order: number
     hasLab: content.hasLab ?? false,
     totalClasses: content.totalClasses ?? 32,
     sections: content.sections ?? [],
+    semester: content.semester ?? "2026-2",
     order,
     syncedAt: new Date(),
   };
@@ -294,8 +295,11 @@ async function seedSubject(content: (typeof ALL_SUBJECTS)[number], order: number
 }
 
 async function main() {
-  console.log("Sincronizando temario desde content/ …");
+  // SEED_ONLY="fe,tx" sincroniza solo esas asignaturas (por slug); sin la variable, todas.
+  const only = (process.env.SEED_ONLY ?? "").split(",").map((x) => x.trim()).filter(Boolean);
+  console.log(only.length ? `Sincronizando solo: ${only.join(", ")} …` : "Sincronizando temario desde content/ …");
   for (let i = 0; i < ALL_SUBJECTS.length; i++) {
+    if (only.length && !only.includes(ALL_SUBJECTS[i].slug)) continue;
     await seedSubject(ALL_SUBJECTS[i], i);
   }
 

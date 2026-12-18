@@ -62,6 +62,8 @@ model Subject {
   weeklyGoal         String?   @db.Text
   driveUrl           String?
   order              Int       @unique
+  /// Semestre de cursado: "2026-2", "2027-1"… Las asignaturas de semestres anteriores se conservan.
+  semester           String    @default("2026-2")
   syncedAt           DateTime?
   /// Se refresca en cualquier escritura hija -> "hace N días sin tocar esto".
   lastActivityAt     DateTime?
@@ -81,6 +83,8 @@ model Subject {
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  @@index([semester])
 }
 
 /// Tema del curso. slug estable dentro de la asignatura, viene de content/<code>.ts.

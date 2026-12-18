@@ -174,6 +174,8 @@ export interface SubjectContent {
   code: string;
   /** Slug en minúsculas para la URL: "aif", "ft2", … */
   slug: string;
+  /** Semestre de cursado ("2026-2", "2027-1"…). Sin valor = "2026-2". */
+  semester?: string;
   name: string;
   credits?: string;
   professors?: string[];
