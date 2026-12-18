@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarDays, Eye, GraduationCap, Inbox, Layers, LayoutDashboard, LogOut, Network, Pill } from "lucide-react";
+import { CalendarClock, CalendarDays, Eye, GraduationCap, Inbox, Layers, LayoutDashboard, LogOut, Network, Pill } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import type { SubjectScope, ViewProfile } from "@/lib/auth";
@@ -18,14 +18,14 @@ import { subjectIcon } from "@/lib/subject-icons";
 import { BRAND_CREDIT, BRAND_SUBTITLE } from "@/lib/brand";
 
 /** Fecha del último cambio a la app. Actualízala a mano al publicar cambios. */
-const LAST_MODIFIED = "2 nov 2026";
+const LAST_MODIFIED = "18 dic 2026";
 
 /** Contenedor del contenido: reserva el ancho del menú lateral en pantallas grandes. */
 export function MainFrame({ sidebar, children }: { sidebar: boolean; children: React.ReactNode }) {
   const pathname = usePathname();
   const withSide = sidebar && pathname !== "/login";
   return (
-    <div className={cn(withSide && "lg:pl-56")}>
+    <div className={cn(withSide && "lg:pl-56", "print-flush")}>
       <main className="page-enter mx-auto max-w-6xl px-5 py-8">{children}</main>
     </div>
   );
@@ -342,6 +342,12 @@ export function SiteNav({
             <CalendarDays className="h-[18px] w-[18px] shrink-0" strokeWidth={1.75} aria-hidden />
             <span className="flex-1">Calendario</span>
           </SideItem>
+          {canEdit && (
+            <SideItem href="/horario" active={sideActive("/horario")}>
+              <CalendarClock className="h-[18px] w-[18px] shrink-0" strokeWidth={1.75} aria-hidden />
+              <span className="flex-1">Horario de clase</span>
+            </SideItem>
+          )}
           <SideItem href="/repaso" active={sideActive("/repaso")}>
             <Layers className="h-[18px] w-[18px] shrink-0" strokeWidth={1.75} aria-hidden />
             <span className="flex-1">Repaso</span>
@@ -426,6 +432,7 @@ export function SiteNav({
 
           {link("/", "Semestre", Layers)}
           {link("/calendario", "Calendario", CalendarDays)}
+          {canEdit && link("/horario", "Horario", CalendarClock)}
           {link("/repaso", "Repaso", Layers)}
           {link("/inbox", "Bandeja", Inbox, inboxCount)}
           {canEdit && link("/cursos", "Cursos", GraduationCap)}

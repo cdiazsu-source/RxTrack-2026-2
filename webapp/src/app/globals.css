@@ -303,3 +303,13 @@
     @apply my-2 text-sm leading-relaxed;
   }
 }
+
+/* Impresión (Horario de clase): sin menús y con el contenido a todo el ancho. */
+@media print {
+  .site-nav {
+    display: none !important;
+  }
+  .print-flush {
+    padding-left: 0 !important;
+  }
+}
