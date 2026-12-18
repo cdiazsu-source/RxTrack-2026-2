@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import { CalendarClock, CalendarDays, Eye, GraduationCap, Inbox, Layers, LayoutDashboard, LogOut, Network, Pill } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import type { SubjectScope, ViewProfile } from "@/lib/auth";
 import { logout } from "@/lib/actions/auth";
 import { stopViewAs } from "@/lib/actions/view-as";
-import { SubjectSwitcher, type SwitcherSubject } from "@/components/subject-switcher";
+import { SubjectSwitcher, semesterLabel, type SwitcherSubject } from "@/components/subject-switcher";
 import { SearchDialog } from "@/components/search-dialog";
 import { QuickCapture } from "@/components/quick-capture";
 import { ViewAsMenu } from "@/components/view-as-menu";
@@ -16,6 +17,7 @@ import { DevModeToggle } from "@/components/dev-mode-toggle";
 import { SIDE_ICON_BTN, SIDE_ICON_TIP } from "@/components/side-icon";
 import { subjectIcon } from "@/lib/subject-icons";
 import { BRAND_CREDIT, BRAND_SUBTITLE } from "@/lib/brand";
+import { ACTIVE_SUBJECT_SEMESTER } from "@/lib/semester";
 
 /** Fecha del último cambio a la app. Actualízala a mano al publicar cambios. */
 const LAST_MODIFIED = "18 dic 2026";
@@ -76,6 +78,64 @@ function SideItem({
         {children}
       </Link>
     </li>
+  );
+}
+
+/**
+ * «Asignaturas» del menú lateral con selector de semestre: muestra las del semestre activo (2027-1S)
+ * y deja pasar a las de semestres anteriores, que se conservan. Siempre abre en el semestre activo (no recuerda
+ * la última elección, para no abrir en uno viejo); al entrar a una asignatura de otro semestre, el menú pasa solo a él.
+ */
+function SidebarSubjects({ subjects, pathname }: { subjects: SwitcherSubject[]; pathname: string }) {
+  const semesters = Array.from(new Set(subjects.map((s) => s.semester))).sort().reverse();
+  const fallback = semesters.includes(ACTIVE_SUBJECT_SEMESTER) ? ACTIVE_SUBJECT_SEMESTER : (semesters[0] ?? "");
+  const [semester, setSemester] = useState(fallback);
+
+  // Estando dentro de una asignatura, el menú muestra el semestre de esa asignatura.
+  const viewing = subjects.find((s) => pathname === `/${s.id}` || pathname.startsWith(`/${s.id}/`));
+  useEffect(() => {
+    if (viewing) setSemester(viewing.semester);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [viewing?.id]);
+
+  const visible = subjects.filter((s) => s.semester === semester);
+  return (
+    <>
+      <div className="flex items-center justify-between gap-2 px-3 pb-1 pt-3 [@media(min-height:761px)]:pt-4">
+        <p className="text-xs font-semibold text-muted-foreground">Asignaturas</p>
+        {semesters.length > 1 && (
+          <select
+            aria-label="Semestre"
+            value={semester}
+            onChange={(e) => setSemester(e.target.value)}
+            className="mr-3 h-6 rounded-md border border-input bg-background px-1.5 text-[11px] font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            {semesters.map((sem) => (
+              <option key={sem} value={sem}>
+                {semesterLabel(sem)}
+              </option>
+            ))}
+          </select>
+        )}
+      </div>
+      <ul className="flex flex-col gap-0.5">
+        {visible.map((sub) => {
+          const Icon = subjectIcon(sub.id);
+          return (
+            <SideItem
+              key={sub.id}
+              dense
+              href={`/${sub.id}`}
+              title={`${sub.code} · ${sub.name}`}
+              active={pathname === `/${sub.id}` || pathname.startsWith(`/${sub.id}/`)}
+            >
+              <Icon className="h-[18px] w-[18px] shrink-0" strokeWidth={1.75} aria-hidden />
+              <span className="min-w-0 flex-1 truncate">{sub.name}</span>
+            </SideItem>
+          );
+        })}
+      </ul>
+    </>
   );
 }
 
@@ -371,24 +431,7 @@ export function SiteNav({
           )}
         </ul>
 
-        <p className="px-3 pb-1 pt-3 text-xs font-semibold text-muted-foreground [@media(min-height:761px)]:pt-4">Asignaturas</p>
-        <ul className="flex flex-col gap-0.5">
-          {subjects.map((sub) => {
-            const Icon = subjectIcon(sub.id);
-            return (
-              <SideItem
-                key={sub.id}
-                dense
-                href={`/${sub.id}`}
-                title={`${sub.code} · ${sub.name}`}
-                active={pathname === `/${sub.id}` || pathname.startsWith(`/${sub.id}/`)}
-              >
-                <Icon className="h-[18px] w-[18px] shrink-0" strokeWidth={1.75} aria-hidden />
-                <span className="min-w-0 flex-1 truncate">{sub.name}</span>
-              </SideItem>
-            );
-          })}
-        </ul>
+        <SidebarSubjects subjects={subjects} pathname={pathname} />
       </nav>
 
       <div className="mr-3 border-t border-border pt-1.5">

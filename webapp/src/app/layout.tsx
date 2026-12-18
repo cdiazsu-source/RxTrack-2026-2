@@ -61,7 +61,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     listSubjects(),
     prisma.inboxItem.count({ where: { triagedAt: null } }).catch(() => 0),
   ]);
-  const navSubjects = subjects.map((s) => ({ id: s.id, code: s.code, name: s.name }));
+  const navSubjects = subjects.map((s) => ({ id: s.id, code: s.code, name: s.name, semester: s.semester }));
   const viewingAs = session.authed && session.viewingAs;
   const realFull = realLvl === "full";
   // Sesión con acceso acotado (JOSE, Karen, Paula), real o vista con "Ver como": barra mínima.
