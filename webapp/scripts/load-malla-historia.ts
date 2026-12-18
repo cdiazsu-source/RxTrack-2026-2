@@ -82,7 +82,7 @@ const H: Hist[] = [
  */
 const CURSANDO: { name: string; grade: number | null }[] = [
   { name: "Administración farmacéutica", grade: 4.5 },
-  { name: "Análisis instrumental farmacéutico", grade: null },
+  { name: "Análisis instrumental farmacéutico", grade: 3.6 },
   { name: "Biofarmacia y farmacocinética", grade: 3.5 },
   { name: "Farmacología general", grade: 4.0 },
   { name: "Farmacotecnia II", grade: 3.7 },
@@ -207,7 +207,7 @@ async function main() {
   );
   console.log(
     "Referencia del SIA (historia a 2026-1S): 119 aprobados, 17 inscritos, 66 pendientes, promedio académico 4.0.\n" +
-      "Al cerrar 2026-2S con las 5 definitivas: 132 cr vistos, 4 en curso (Análisis instrumental, sin definitiva).",
+      "Al cerrar 2026-2S con las 6 definitivas: 136 cr vistos, 0 en curso (AIF 3.6 incluida).",
   );
 }
 
