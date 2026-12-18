@@ -5,6 +5,7 @@ import { AddEventForm } from "@/components/add-event-form";
 import { HelpHint } from "@/components/help-hint";
 import { deletePersonalEvent } from "@/lib/actions/events";
 import { formatDate } from "@/lib/utils";
+import { CALENDAR_SINCE } from "@/lib/semester";
 
 export const dynamic = "force-dynamic";
 
@@ -24,19 +25,22 @@ export default async function CalendarioPage({ searchParams }: { searchParams: {
 
   const monthStart = new Date(Date.UTC(year, month, 1));
   const monthEnd = new Date(Date.UTC(year, month + 1, 1));
+  // 2026-2S ya terminó: sus fechas, clases y eventos quedan guardados pero no se dibujan.
+  const from = monthStart < CALENDAR_SINCE ? CALENDAR_SINCE : monthStart;
+  const archived = monthEnd <= CALENDAR_SINCE;
 
   const [subjects, keyDates, sessions, events] = await Promise.all([
     listSubjects(),
     prisma.keyDate.findMany({
-      where: { date: { gte: monthStart, lt: monthEnd } },
+      where: { date: { gte: from, lt: monthEnd } },
       select: { id: true, name: true, date: true, subject: { select: { id: true, code: true } } },
     }),
     prisma.session.findMany({
-      where: { date: { gte: monthStart, lt: monthEnd } },
+      where: { date: { gte: from, lt: monthEnd } },
       select: { id: true, topic: true, date: true, moduleId: true, module: { select: { subjectId: true, subject: { select: { code: true } } } } },
     }),
     prisma.personalEvent.findMany({
-      where: { date: { gte: monthStart, lt: monthEnd } },
+      where: { date: { gte: from, lt: monthEnd } },
       orderBy: { date: "asc" },
     }),
   ]);
@@ -83,6 +87,12 @@ export default async function CalendarioPage({ searchParams }: { searchParams: {
         </h1>
         <AddEventForm subjects={subjects.map((s) => ({ id: s.id, code: s.code }))} />
       </div>
+
+      {archived && (
+        <p className="rounded-md border border-border bg-secondary px-3 py-2 text-sm text-secondary-foreground">
+          Este mes es del semestre 2026-2S, ya terminado: sus fechas quedan guardadas pero no se muestran en el calendario.
+        </p>
+      )}
 
       <CalendarMonth
         year={year}

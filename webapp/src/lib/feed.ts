@@ -10,7 +10,7 @@ import { SESSION_STATUS_LABEL, SESSION_STATUS_NEXT } from "@/lib/session-status"
  *
  * Si `subjectId` se pasa, filtra a esa asignatura; si no, es el feed cruzado.
  */
-export async function buildFeed(opts: { subjectId?: string; limit?: number }): Promise<FeedItem[]> {
+export async function buildFeed(opts: { subjectId?: string; limit?: number; since?: Date }): Promise<FeedItem[]> {
   const limit = opts.limit ?? 18;
   const sid = opts.subjectId;
 
@@ -162,7 +162,9 @@ export async function buildFeed(opts: { subjectId?: string; limit?: number }): P
     parentHref: `/${s.module.subjectId}/modulos/${s.moduleId}`,
   }));
 
+  const since = opts.since ? +opts.since : null;
   return [...noteItems, ...checkItems, ...projectItems, ...sessionItems]
+    .filter((it) => since === null || +new Date(it.at) >= since)
     .sort((a, b) => +new Date(b.at) - +new Date(a.at))
     .slice(0, limit);
 }

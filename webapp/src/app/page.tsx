@@ -11,6 +11,7 @@ import { getGuestActivity } from "@/lib/activity";
 import { listSubjects } from "@/lib/subjects";
 import { getSubjectProgress } from "@/lib/queries";
 import { buildFeed } from "@/lib/feed";
+import { CALENDAR_SINCE, FEED_SINCE, bogotaTodayIso, semesterWeeksState } from "@/lib/semester";
 import { TasksPanel, type TaskView, type TaskSubjectRef } from "@/components/tasks-panel";
 import { tickStreak } from "@/lib/actions/semester";
 import { pct, semesterProgress, nextStreakMilestone } from "@/lib/progress";
@@ -18,6 +19,7 @@ import { relativeDays, urgencyOf, daysFromToday } from "@/lib/relative-time";
 import { formatDate } from "@/lib/utils";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ProgressRing } from "@/components/progress-ring";
+import { SemesterWeeks } from "@/components/semester-weeks";
 import { UpdatesFeed } from "@/components/updates-feed";
 import { ResumeBanner } from "@/components/resume-banner";
 import { QuickNoteBox, type QuickNoteView } from "@/components/quick-note-box";
@@ -51,9 +53,9 @@ export default async function SemesterPage() {
   const [progressBySubject, meta, feed, allDates, streakDays, taskRows, taskModules, pendingNotes, pendingNotesCount] = await Promise.all([
     Promise.all(subjects.map((s) => getSubjectProgress(s.id))),
     prisma.semesterMeta.findUnique({ where: { id: "singleton" } }),
-    buildFeed({ limit: 18 }),
+    buildFeed({ limit: 18, since: FEED_SINCE }),
     prisma.keyDate.findMany({
-      where: { date: { not: null } },
+      where: { date: { gte: CALENDAR_SINCE } },
       orderBy: { date: "asc" },
       select: { id: true, name: true, date: true, subject: { select: { id: true, code: true } } },
     }),
@@ -87,6 +89,7 @@ export default async function SemesterPage() {
   }));
   const showTasks = canManageTasks || tasks.some((t) => t.status !== "HECHA");
 
+  const weeks = semesterWeeksState(bogotaTodayIso());
   const semPct = pct(semesterProgress(progressBySubject));
   const showStreak = meta?.showStreak ?? true;
   const milestone = nextStreakMilestone(streakDays);
@@ -123,7 +126,9 @@ export default async function SemesterPage() {
         </section>
       )}
 
-      <div id="resumen" className="grid scroll-mt-24 gap-4 md:grid-cols-[auto_1fr]">
+      <div id="resumen" className="flex scroll-mt-24 flex-col gap-4">
+      <SemesterWeeks state={weeks} />
+      <div className="grid gap-4 md:grid-cols-[auto_1fr]">
         <Card>
           <CardContent className="flex items-center gap-4 py-5">
             <ProgressRing value={semPct} size={84} stroke={7} sublabel="semestre" />
@@ -168,6 +173,7 @@ export default async function SemesterPage() {
             )}
           </CardContent>
         </Card>
+      </div>
       </div>
 
       <section id="asignaturas" className="flex scroll-mt-24 flex-col gap-3">
